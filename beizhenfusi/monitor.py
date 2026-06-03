@@ -291,15 +291,16 @@ class MinistryMonitor:
 
     def efficiency_score(self, self_heal_omissions: int = 0) -> Dict[str, Any]:
         """
-        三省六部效能评分（0-100分，六维度）。
+        三省六部效能评分（0-100分，七维度）。
 
         权重：
-          - 部委响应时间（40分）：全部健康=40，每1个异常-10
-          - Token偏差率（30分）：平均偏差≤1.0=30，每超0.2-5
+          - 部委响应时间（35分）：全部健康=35，每1个异常-8
+          - Token偏差率（25分）：平均偏差≤1.0=25，每超0.2-5
           - 重复调用（10分）：无重复=10，每1次-2
           - 未上报（10分）：全部上报=10，每缺失1次-5
-          - 懒惰部委（5分）：全部勤勉=5，每1个-1（与行为纪律合占5分）
+          - 懒惰部委（5分）：全部勤勉=5，每1个-1
           - 行为纪律（5分）：无可修复问题或全部自愈=5，每1项自愈缺失-2
+          - Git监察（10分）：无异常=10，根据异常数量和严重度扣分（上限10）
         """
         now = datetime.now(timezone.utc)
         laziness = self.check_laziness()
@@ -308,23 +309,23 @@ class MinistryMonitor:
         score = 100.0
         breakdown = {}
 
-        # 1. 部委响应（40分）
+        # 1. 部委响应（35分）
         lazy_count = len(laziness.get("lazy_ministries", []))
         lazy_svc_count = sum(1 for s in laziness.get("systemd_services", {}).values() if not s.get("active"))
-        response_deduction = min(40, (lazy_count + lazy_svc_count) * 10)
+        response_deduction = min(35, (lazy_count + lazy_svc_count) * 8)
         score -= response_deduction
-        breakdown["response"] = {"score": 40 - response_deduction, "max": 40, "deduction": response_deduction}
+        breakdown["response"] = {"score": 35 - response_deduction, "max": 35, "deduction": response_deduction}
 
-        # 2. Token偏差率（30分）
+        # 2. Token偏差率（25分）
         comparisons = waste.get("comparisons", [])
         if comparisons:
             avg_ratio = sum(c["ratio"] for c in comparisons) / len(comparisons)
-            deviation_deduction = min(30, max(0, int((avg_ratio - 1.0) / 0.2) * 5))
+            deviation_deduction = min(25, max(0, int((avg_ratio - 1.0) / 0.2) * 5))
         else:
             avg_ratio = 1.0
             deviation_deduction = 0
         score -= deviation_deduction
-        breakdown["token_deviation"] = {"score": 30 - deviation_deduction, "max": 30, "avg_ratio": round(avg_ratio, 2)}
+        breakdown["token_deviation"] = {"score": 25 - deviation_deduction, "max": 25, "avg_ratio": round(avg_ratio, 2)}
 
         # 3. 重复调用（10分）— 从15分压缩
         dup_count = waste.get("duplicate_calls", 0)
@@ -356,7 +357,19 @@ class MinistryMonitor:
             "recurrences": recurrence.get("recurrences", []),
         }
 
-        # ── 7-N. 可插拔可选规则 ──
+        # 7. Git监察（10分）
+        git_result = self.check_git_log()
+        git_deduction = min(10, git_result.get("score_deduction", 0))
+        score -= git_deduction
+        breakdown["git_log"] = {
+            "score": 10 - git_deduction,
+            "max": 10,
+            "commits_checked": git_result.get("total_commits_checked", 0),
+            "anomalies_found": git_result.get("anomaly_count", 0),
+            "triggered": git_result.get("triggered", False),
+        }
+
+        # ── 8-N. 可插拔可选规则 ──
         optional_rules = self._load_optional_rules()
         for rule_name, rule_cfg in optional_rules.get("rules", {}).items():
             if not rule_cfg.get("enabled", False):
@@ -649,8 +662,213 @@ class MinistryMonitor:
         except Exception:
             return {"rules": {}}
 
+    # ── Git 监察 ────────────────────────────────────────────
+
+    def check_git_log(self, repo_path: str = "/home/ubuntu/cc-project") -> Dict[str, Any]:
+        """
+        Git 日志监察：自动抽查本地 Git 日志，检测三类异常：
+
+        1. **异常文件变更** — 修改 CLAUDE.md / .gitignore / 敏感配置 未在起居注中记录
+        2. **密钥泄露** — 提交信息中含 API Key / Token / 密码等敏感数据
+        3. **提交信息规范性** — Commit message 是否符合约定式提交格式
+
+        返回:
+          {
+            "checked_at": str,
+            "total_commits_checked": int,
+            "anomalies": [...],  # 异常列表
+            "score_deduction": int,  # 效能扣分（0-15）
+            "triggered": bool,  # 是否触发异常
+          }
+        """
+        now = datetime.now(timezone.utc)
+        anomalies = []
+
+        # ── 获取最近 20 条提交 ──
+        try:
+            result = subprocess.run(
+                ["git", "-C", repo_path, "log", "--oneline", "--name-only",
+                 "-20", "--pretty=format:COMMIT %h %s%n%BODY_END"],
+                capture_output=True, text=True, timeout=15,
+            )
+            if result.returncode != 0:
+                return {
+                    "checked_at": now.isoformat(),
+                    "error": f"git log 失败: {result.stderr[:200]}",
+                    "anomalies": [],
+                    "score_deduction": 0,
+                    "triggered": False,
+                }
+            raw_log = result.stdout
+        except Exception as e:
+            return {
+                "checked_at": now.isoformat(),
+                "error": f"git 命令异常: {str(e)[:200]}",
+                "anomalies": [],
+                "score_deduction": 0,
+                "triggered": False,
+            }
+
+        # ── 解析提交记录 ──
+        commits = []
+        current = None
+        for line in raw_log.split("\n"):
+            if line.startswith("COMMIT "):
+                if current:
+                    commits.append(current)
+                parts = line[7:].split(" ", 1)
+                current = {
+                    "hash": parts[0],
+                    "message": parts[1] if len(parts) > 1 else "",
+                    "files": [],
+                }
+            elif line and current is not None and line != "BODY_END":
+                current["files"].append(line.strip())
+
+        if current:
+            commits.append(current)
+
+        # ── 1. 异常文件变更检测 ──
+        SENSITIVE_FILES = {
+            "CLAUDE.md": "核心规则文件",
+            ".gitignore": "忽略规则变更",
+            ".cc-env": "环境密钥文件",
+            "settings.json": "Claude配置变更",
+            "beizhenfusi/optional_rules.json": "北镇抚司规则配置",
+            "beizhenfusi/recurrence_whitelist.json": "白名单复发追踪",
+        }
+
+        for c in commits:
+            for f in c.get("files", []):
+                for sensitive, desc in SENSITIVE_FILES.items():
+                    if sensitive in f:
+                        anomalies.append({
+                            "type": "异常文件变更",
+                            "severity": "🟡 WARNING",
+                            "commit": c["hash"],
+                            "file": f,
+                            "description": f"修改{desc}({sensitive})，请确认已在起居注中记录变更",
+                            "deduction": 2,
+                        })
+
+        # ── 2. 密钥泄露检测 ──
+        SECRET_PATTERNS = [
+            (r"sk-[a-zA-Z0-9]{20,}", "OpenAI API Key"),
+            (r"ghp_[a-zA-Z0-9]{36}", "GitHub Personal Access Token"),
+            (r"gho_[a-zA-Z0-9]{36}", "GitHub OAuth Token"),
+            (r"JWT_SECRET\s*=\s*[\"'][^\"']{20,}[\"']", "JWT 密钥明文"),
+            (r"password\s*=\s*[\"'][^\"']{6,}[\"']", "密码明文"),
+            (r"DATABASE_URL\s*=\s*[\"'][^\"']+@[^\"']+[\"']", "数据库连接串"),
+            (r"-----BEGIN (RSA|EC|DSA|OPENSSH) PRIVATE KEY-----", "SSH 私钥"),
+        ]
+
+        import re
+        for c in commits:
+            msg = c.get("message", "")
+            for pattern, desc in SECRET_PATTERNS:
+                if re.search(pattern, msg, re.IGNORECASE):
+                    anomalies.append({
+                        "type": "密钥泄露",
+                        "severity": "🔴 CRITICAL",
+                        "commit": c["hash"],
+                        "matched": desc,
+                        "description": f"提交信息中疑似包含{desc}，请立即检查并轮换密钥",
+                        "deduction": 5,
+                    })
+
+        # ── 3. 提交信息规范性检测 ──
+        CONVENTIONAL_PATTERN = re.compile(
+            r"^(feat|fix|docs|style|refactor|test|chore|perf|build|ci|revert)"
+            r"(\([^)]+\))?: .{1,72}$"
+        )
+
+        for c in commits:
+            msg = c.get("message", "")
+            # 跳过合并提交
+            if msg.startswith("Merge") or msg.startswith("合并"):
+                continue
+            if not CONVENTIONAL_PATTERN.match(msg):
+                anomalies.append({
+                    "type": "提交信息不规范",
+                    "severity": "🟡 WARNING",
+                    "commit": c["hash"],
+                    "message": msg[:80],
+                    "description": (
+                        "提交信息不符合约定式提交格式。"
+                        "期望: <type>(<scope>): <subject>"
+                    ),
+                    "deduction": 1,
+                })
+
+        # ── 汇总 ──
+        score_deduction = sum(a.get("deduction", 0) for a in anomalies)
+        # 扣分上限 15 分
+        score_deduction = min(15, score_deduction)
+
+        triggered = len(anomalies) > 0
+
+        result = {
+            "checked_at": now.isoformat(),
+            "total_commits_checked": len(commits),
+            "anomalies": anomalies,
+            "anomaly_count": len(anomalies),
+            "score_deduction": score_deduction,
+            "triggered": triggered,
+        }
+
+        # ── 异常时写入起居注 ──
+        if triggered:
+            self._write_git_anomaly_chronicle(result, now)
+
+        return result
+
+    def _write_git_anomaly_chronicle(self, git_result: Dict[str, Any], now: datetime):
+        """向起居注写入 Git 异常条目。"""
+        chronicles_dir = os.path.join(
+            os.path.expanduser("~"), ".claude", "projects",
+            "-home-ubuntu-cc-project", "memory", "chronicles",
+        )
+        os.makedirs(chronicles_dir, exist_ok=True)
+        today_str = now.strftime("%Y-%m-%d")
+        chronicles_file = os.path.join(chronicles_dir, f"{today_str}.jsonl")
+
+        anomalies = git_result.get("anomalies", [])
+        by_type = {}
+        for a in anomalies:
+            t = a.get("type", "unknown")
+            by_type[t] = by_type.get(t, 0) + 1
+
+        entry = {
+            "timestamp": now.isoformat(),
+            "session_fingerprint": f"bzfs-git-{now.strftime('%Y%m%d%H%M%S')}",
+            "category": "Git监察",
+            "summary": f"Git日志抽查发现 {len(anomalies)} 项异常: "
+                       + ", ".join(f"{k}:{v}项" for k, v in by_type.items()),
+            "details": {
+                "commits_checked": git_result.get("total_commits_checked", 0),
+                "score_deduction": git_result.get("score_deduction", 0),
+                "anomalies": [
+                    {
+                        "type": a["type"],
+                        "severity": a["severity"],
+                        "commit": a["commit"],
+                        "description": a["description"],
+                    }
+                    for a in anomalies
+                ],
+            },
+        }
+        try:
+            with open(chronicles_file, "a") as f:
+                f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+            logger.warning(f"⚠️ Git监察异常已写入起居注: {chronicles_file}")
+        except Exception as e:
+            logger.error(f"Git监察起居注写入失败: {e}")
+
+    # ── 完整审计（含 Git 监察）────────────────────────────
+
     def full_audit(self) -> Dict[str, Any]:
-        """一次执行全部效能检查。"""
+        """一次执行全部效能检查（含 Git 监察）。"""
         return {
             "laziness": self.check_laziness(),
             "token_waste": self.check_token_waste(),
@@ -658,6 +876,7 @@ class MinistryMonitor:
             "cross_ministry_latency": self.cross_ministry_latency(),
             "recurrence": self.check_recurrence(),
             "step_zero": self.check_step_zero(),
+            "git_log": self.check_git_log(),
             "efficiency": self.efficiency_score(),
         }
 
