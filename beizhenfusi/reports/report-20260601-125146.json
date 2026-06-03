@@ -1,0 +1,25 @@
+{
+  "report_id": "rpt-20260601-125146",
+  "generated_at": "2026-06-01T12:51:46.301249+00:00",
+  "session_id": "bzfs-20260601-123658",
+  "uptime_hours": 0.25,
+  "summary": {
+    "total_events": 22,
+    "total_alerts": 0,
+    "recent_alerts_1h": 0,
+    "by_tool": {
+      "bash_tool": 2
+    },
+    "by_severity": {}
+  },
+  "recent_alerts": [],
+  "chronicles_check": {
+    "checked": true,
+    "chronicles_path": "/home/ubuntu/.claude/projects/-home-ubuntu-cc-project/memory/chronicles",
+    "chronicles_records_today": 5,
+    "behavior_events_total": 22,
+    "deviation_pct": 77.3,
+    "consistent": false
+  },
+  "status": "🔴 异常"
+}

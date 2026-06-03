@@ -1,0 +1,48 @@
+{
+  "timestamp": "2026-05-31T04:17:53.634241+00:00Z",
+  "git_stats": {
+    "total_commits": 1,
+    "commits_90d": 1,
+    "last_commit_date": "Sat May 30 03:52:53 2026 +0000"
+  },
+  "issues": {
+    "open": "Unknown",
+    "closed": "Unknown"
+  },
+  "ci": {
+    "latest_run": "passing",
+    "has_workflows": "Yes"
+  },
+  "tests": {
+    "has_tests": "Yes",
+    "failing": "0"
+  },
+  "performance": {
+    "task_create_median_s": 0.0003979206085205078,
+    "task_create_p95_s": 0.0007633209228515625
+  },
+  "code_health": {
+    "top_largest_files": [
+      "./attached_assets/Open-Source-Improvement_1770443530665.zip",
+      "./uv.lock",
+      "./app.py",
+      "./docs/index.html",
+      "./README.md",
+      "./AGENTS.md",
+      "./src/satya/core/project_manager.py",
+      "./src/satya/sdk/client.py",
+      "./test_audit.db",
+      "./satya-ai/satya/core/policy_engine.py",
+      "./src/satya/core/tasks.py",
+      "./examples/basic_workflow/run_example.py",
+      "./tests/test_completion_checker.py",
+      "./src/satya/core/db.py",
+      "./tests/test_project_manager.py",
+      "./satya-ai/satya/core/audit_logger.py",
+      "./CODE_OF_CONDUCT.md",
+      "./satya-ai/alembic.ini",
+      "./src/satya/auth.py",
+      "./generate_analytics.py"
+    ]
+  }
+}

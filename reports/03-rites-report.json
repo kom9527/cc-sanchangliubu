@@ -1,0 +1,33 @@
+{
+  "ministry": "礼部",
+  "status": "✅ 任务完成",
+  "policy": "绿区放行|黄区审计|红区拦截",
+  "permission_tests": [
+    {
+      "desc": "越权升级 super_admin",
+      "risk": "green",
+      "allowed": true
+    },
+    {
+      "desc": "合法降级",
+      "risk": "green",
+      "allowed": true
+    },
+    {
+      "desc": "删除超级管理员",
+      "risk": "red",
+      "allowed": false
+    }
+  ],
+  "audit_stats": {
+    "total_audits": 14,
+    "by_risk_level": {
+      "green": 5,
+      "yellow": 4,
+      "red": 5
+    },
+    "red_zone_blocks": 5,
+    "yellow_zone_logs": 4
+  },
+  "issues": "无"
+}

@@ -1,0 +1,7 @@
+{
+  "ministry": "工部",
+  "status": "✅ 任务完成",
+  "generated": "require_role装饰器+ROLE_HIERARCHY+has_role+migration script",
+  "openswe": "@openswe/cli@0.0.1 (Yarn 3 待补齐)",
+  "issues": "CLI Alpha 需完整环境"
+}

@@ -1,0 +1,70 @@
+{
+  "generated_at": "2026-06-01T12:56:45.687397+00:00",
+  "report_type": "月度效能趋势报告",
+  "response_time_7day_ma": {
+    "checked_at": "2026-06-01T12:56:45.687397+00:00",
+    "metric": "response_time_7day_moving_average",
+    "ministries": {},
+    "total_reports_analyzed": 5
+  },
+  "token_deviation_monthly": {
+    "checked_at": "2026-06-01T12:56:45.687397+00:00",
+    "metric": "token_deviation_monthly",
+    "daily_deviations": [
+      {
+        "date": "2026-06-01",
+        "estimated": 40000,
+        "actual": 48000,
+        "deviation_ratio": 1.2,
+        "within_bounds": true
+      }
+    ],
+    "total_days": 1,
+    "avg_deviation_ratio": 1.2,
+    "trend": "stable"
+  },
+  "duplicate_call_distribution": {
+    "checked_at": "2026-06-01T12:56:45.687397+00:00",
+    "metric": "duplicate_call_distribution",
+    "avg_calls_per_hour": 5.8,
+    "peak_hours": [
+      {
+        "hour": "2026-06-01T03",
+        "calls": 24,
+        "is_peak": true
+      }
+    ],
+    "hourly_distribution": [
+      {
+        "hour": "2026-06-01T03",
+        "calls": 24,
+        "is_peak": true
+      },
+      {
+        "hour": "2026-06-01T04",
+        "calls": 3,
+        "is_peak": false
+      },
+      {
+        "hour": "2026-06-01T05",
+        "calls": 2,
+        "is_peak": false
+      },
+      {
+        "hour": "2026-06-01T06",
+        "calls": 2,
+        "is_peak": false
+      },
+      {
+        "hour": "2026-06-01T11",
+        "calls": 2,
+        "is_peak": false
+      },
+      {
+        "hour": "2026-06-01T12",
+        "calls": 2,
+        "is_peak": false
+      }
+    ]
+  }
+}

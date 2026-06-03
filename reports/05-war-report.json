@@ -1,0 +1,8 @@
+{
+  "ministry": "兵部",
+  "status": "✅ 任务完成",
+  "tools": "bash_tool|file_read|file_write|memory_search|memory_add",
+  "role": "check_can_manage/change_user_role/permission 校验",
+  "security": "危险命令拦截+路径白名单+锁重试",
+  "issues": "跨子进程 memory_search Qdrant 锁 (已加三级重试)"
+}

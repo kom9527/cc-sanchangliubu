@@ -1,0 +1,73 @@
+{
+  "report_type": "三省六部月旦评",
+  "month": "2026年06月",
+  "year_month": "2026-06",
+  "is_first_of_month": true,
+  "generated_at": "2026-06-01T13:02:46.929728+00:00",
+  "preface": "建兴四年2026年06月，三省六部月旦评。北镇抚司独立评述，呈主公御览。",
+  "本月效能评分": {
+    "score": 100,
+    "grade": "🟢 卓越",
+    "breakdown": {
+      "response": {
+        "score": 40,
+        "max": 40,
+        "deduction": 0
+      },
+      "token_deviation": {
+        "score": 30,
+        "max": 30,
+        "avg_ratio": 1.2
+      },
+      "duplicate_calls": {
+        "score": 15,
+        "max": 15,
+        "count": 0
+      },
+      "unreported": {
+        "score": 10,
+        "max": 10,
+        "gap": 0
+      },
+      "laziness": {
+        "score": 5,
+        "max": 5,
+        "lazy_count": 0
+      }
+    },
+    "trend_vs_previous": "首月评分，暂无对比基准"
+  },
+  "各部响应时间七日均线": {
+    "checked_at": "2026-06-01T13:02:46.929736+00:00",
+    "metric": "response_time_7day_moving_average",
+    "ministries": {},
+    "total_reports_analyzed": 5
+  },
+  "Token偏差率月度变化": {
+    "avg_deviation_ratio": 1.2,
+    "trend": "stable",
+    "daily_deviations": [
+      {
+        "date": "2026-06-01",
+        "estimated": 40000,
+        "actual": 48000,
+        "deviation_ratio": 1.2,
+        "within_bounds": true
+      }
+    ]
+  },
+  "重复调用高峰分析": {
+    "avg_calls_per_hour": 5.8,
+    "peak_hours": [
+      {
+        "hour": "2026-06-01T03",
+        "calls": 24,
+        "is_peak": true
+      }
+    ]
+  },
+  "下月监察重点建议": [
+    "各部运转良好，下月保持常规监察即可"
+  ],
+  "epilogue": "本月三省六部运转卓异，各部协同如一，主公可高枕无忧。"
+}

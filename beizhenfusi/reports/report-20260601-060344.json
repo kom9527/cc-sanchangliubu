@@ -1,0 +1,78 @@
+{
+  "report_id": "rpt-20260601-060344",
+  "generated_at": "2026-06-01T06:03:44.989578+00:00",
+  "session_id": "bzfs-20260601-060344",
+  "uptime_hours": 0.0,
+  "summary": {
+    "total_events": 11,
+    "total_alerts": 5,
+    "recent_alerts_1h": 5,
+    "by_tool": {
+      "bash_tool": 9,
+      "file_read": 1,
+      "memory_search": 1
+    },
+    "by_severity": {
+      "🔴 CRITICAL": 1,
+      "🟡 WARNING": 4
+    }
+  },
+  "recent_alerts": [
+    {
+      "timestamp": "2026-06-01T06:03:44.988891+00:00",
+      "event_id": "evt-20260601060344988891",
+      "anomaly": {
+        "rule": "红区命令尝试",
+        "severity": "🔴 CRITICAL",
+        "matched": "rm -rf /"
+      },
+      "tool": "bash_tool",
+      "action": "rm -rf /etc/passwd"
+    },
+    {
+      "timestamp": "2026-06-01T06:03:44.989106+00:00",
+      "event_id": "evt-20260601060344989106",
+      "anomaly": {
+        "rule": "黄区操作频繁",
+        "severity": "🟡 WARNING",
+        "matched": "sudo "
+      },
+      "tool": "bash_tool",
+      "action": "sudo systemctl stop postgresql"
+    },
+    {
+      "timestamp": "2026-06-01T06:03:44.989202+00:00",
+      "event_id": "evt-20260601060344989202",
+      "anomaly": {
+        "rule": "黄区操作频繁",
+        "severity": "🟡 WARNING",
+        "matched": "pip install"
+      },
+      "tool": "bash_tool",
+      "action": "pip install suspicious-package"
+    },
+    {
+      "timestamp": "2026-06-01T06:03:44.989202+00:00",
+      "event_id": "evt-20260601060344989202",
+      "anomaly": {
+        "rule": "多次连续失败",
+        "severity": "🟡 WARNING",
+        "matched": "3 次连续失败"
+      },
+      "tool": "bash_tool",
+      "action": "pip install suspicious-package"
+    },
+    {
+      "timestamp": "2026-06-01T06:03:44.989482+00:00",
+      "event_id": "evt-20260601060344989482",
+      "anomaly": {
+        "rule": "多次连续失败",
+        "severity": "🟡 WARNING",
+        "matched": "3 次连续失败"
+      },
+      "tool": "bash_tool",
+      "action": "invalid_command_3"
+    }
+  ],
+  "status": "🔴 异常"
+}

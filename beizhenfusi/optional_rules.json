@@ -1,0 +1,31 @@
+{
+  "_description": "北镇抚司 · 可插拔效能评分规则。enabled=true时生效，无需改动核心代码。",
+  "_updated": "2026-06-01",
+  "_usage": "efficiency_score() 加载此文件，仅计算 enabled=true 的规则维度。",
+  "rules": {
+    "memory_pressure": {
+      "enabled": false,
+      "weight": 5,
+      "threshold_mb_available": 500,
+      "description": "可用内存低于阈值(500MB)时扣weight分",
+      "deduction_rule": "每低于阈值100MB扣1分，最多扣weight分",
+      "_note": "当前可用内存~2.3GB，暂不启用。待系统负载增加后修改enabled=true即可激活。"
+    },
+    "disk_pressure": {
+      "enabled": false,
+      "weight": 5,
+      "threshold_pct": 85,
+      "description": "磁盘使用率超过阈值(85%)时扣weight分",
+      "deduction_rule": "每超1%扣1分，最多扣weight分",
+      "_note": "当前磁盘使用率41%，远低于阈值。预留以备未来扩容需求。"
+    },
+    "cpu_pressure": {
+      "enabled": false,
+      "weight": 5,
+      "threshold_load": 4.0,
+      "description": "CPU负载持续超过阈值时扣weight分",
+      "deduction_rule": "load avg > threshold持续5分钟扣3分，持续15分钟扣weight分",
+      "_note": "当前load average ~0.18，远低于阈值。"
+    }
+  }
+}

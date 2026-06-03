@@ -1,0 +1,16 @@
+{
+  "ministry": "吏部",
+  "status": "✅ 任务完成",
+  "memories": 16,
+  "by_category": {
+    "rules": 8,
+    "territory": 1,
+    "experience": 3,
+    "database": 1,
+    "identity": 1,
+    "modes": 1,
+    "model": 1
+  },
+  "contributions": "is_admin→role 迁移 + 角色变更记忆自动写入 + bge-m3 搜索 16/16",
+  "issues": "无"
+}

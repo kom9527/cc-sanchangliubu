@@ -1,0 +1,32 @@
+{
+  "report_id": "rpt-20260601-123657",
+  "generated_at": "2026-06-01T12:36:57.224135+00:00",
+  "session_id": "bzfs-20260601-112448",
+  "uptime_hours": 1.2,
+  "summary": {
+    "total_events": 20,
+    "total_alerts": 1,
+    "recent_alerts_1h": 1,
+    "by_tool": {
+      "bash_tool": 7,
+      "file_write": 2
+    },
+    "by_severity": {
+      "🟡 WARNING": 1
+    }
+  },
+  "recent_alerts": [
+    {
+      "timestamp": "2026-06-01T12:02:39.294748+00:00",
+      "event_id": "evt-20260601120239294748",
+      "anomaly": {
+        "rule": "黄区操作频繁",
+        "severity": "🟡 WARNING",
+        "matched": "pip install"
+      },
+      "tool": "bash_tool",
+      "action": "pip install psycopg2-binary"
+    }
+  ],
+  "status": "🟡 注意"
+}

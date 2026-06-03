@@ -1,0 +1,53 @@
+{
+  "_description": "北镇抚司 · 自愈效果追踪白名单。记录常见自愈项，每次自检时自动复核是否复发。",
+  "_updated": "2026-06-01",
+  "_rule": "若发现复发，行为纪律分扣减1分/项，监察报告标注'自愈复发：XXX'",
+  "whitelist": [
+    {
+      "id": "nested-venv",
+      "description": "嵌套虚拟环境残留（如 user_module/venv）",
+      "check": "test ! -d /home/ubuntu/cc-project/user_module/venv",
+      "last_cleaned": "2026-06-01",
+      "recurrence_count": 0
+    },
+    {
+      "id": "stale-model",
+      "description": "废弃Ollama模型未清理（已被新模型替代的旧版本）",
+      "check": "ollama list | grep -c 'deprecated' || true",
+      "last_cleaned": "2026-06-01",
+      "stale_models_removed": [
+        "qwen2.5:0.5b",
+        "nomic-embed-text"
+      ],
+      "recurrence_count": 0
+    },
+    {
+      "id": "memory-snapshot-stale",
+      "description": "MEMORY.md 快照滞后于 Qdrant 主库",
+      "check": "test $(grep -c \"^- \\[\" /home/ubuntu/.claude/projects/-home-ubuntu-cc-project/memory/MEMORY.md) -eq 24 && echo ok || echo stale",
+      "last_cleaned": "2026-06-01",
+      "recurrence_count": 0
+    },
+    {
+      "id": "scattered-logs",
+      "description": "封地根目录散落日志文件",
+      "check": "find /home/ubuntu/cc-project/ -maxdepth 1 -name '*.log' | wc -l",
+      "last_cleaned": "2026-06-01",
+      "recurrence_count": 0
+    },
+    {
+      "id": "orphaned-readme",
+      "description": "早期探索残留README（如 ministry-of-works/README.md）",
+      "check": "test -f /home/ubuntu/cc-project/ministry-of-works/README.md && echo 'exists' || echo 'clean'",
+      "last_cleaned": "2026-06-01",
+      "recurrence_count": 0
+    },
+    {
+      "id": "missing-exec-permission",
+      "description": "脚本文件缺少可执行权限",
+      "check": "test -x /home/ubuntu/cc-project/ministry-of-works/craft.py && echo 'ok' || echo 'missing'",
+      "last_cleaned": "2026-06-01",
+      "recurrence_count": 0
+    }
+  ]
+}

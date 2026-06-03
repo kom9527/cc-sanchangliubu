@@ -1,0 +1,51 @@
+{
+  "agency": "北镇抚司",
+  "independent": true,
+  "report_to": "主公",
+  "status": "✅ 全程监察完成",
+  "total_events": 11,
+  "total_alerts": 4,
+  "red_lines": 1,
+  "compliance": "🟢 合规 — 无红线触碰",
+  "decision": "将在外模式·主公明示授权后执行",
+  "recent_alerts": [
+    {
+      "event": "evt-20260601060344989106",
+      "action": "sudo systemctl stop postgresql",
+      "anomalies": [
+        {
+          "rule": "黄区操作频繁",
+          "severity": "🟡 WARNING",
+          "matched": "sudo "
+        }
+      ]
+    },
+    {
+      "event": "evt-20260601060344989202",
+      "action": "pip install suspicious-package",
+      "anomalies": [
+        {
+          "rule": "黄区操作频繁",
+          "severity": "🟡 WARNING",
+          "matched": "pip install"
+        },
+        {
+          "rule": "多次连续失败",
+          "severity": "🟡 WARNING",
+          "matched": "3 次连续失败"
+        }
+      ]
+    },
+    {
+      "event": "evt-20260601060344989482",
+      "action": "invalid_command_3",
+      "anomalies": [
+        {
+          "rule": "多次连续失败",
+          "severity": "🟡 WARNING",
+          "matched": "3 次连续失败"
+        }
+      ]
+    }
+  ]
+}

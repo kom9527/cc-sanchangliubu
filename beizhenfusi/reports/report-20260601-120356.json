@@ -1,0 +1,15 @@
+{
+  "report_id": "rpt-20260601-120356",
+  "generated_at": "2026-06-01T12:03:56.896678+00:00",
+  "session_id": "bzfs-20260601-120356",
+  "uptime_hours": 0.0,
+  "summary": {
+    "total_events": 20,
+    "total_alerts": 0,
+    "recent_alerts_1h": 0,
+    "by_tool": {},
+    "by_severity": {}
+  },
+  "recent_alerts": [],
+  "status": "🟢 正常"
+}

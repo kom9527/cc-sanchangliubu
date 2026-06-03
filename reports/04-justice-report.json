@@ -1,0 +1,9 @@
+{
+  "ministry": "刑部",
+  "status": "✅ 任务完成",
+  "otlp": "localhost:4318 (优雅降级)",
+  "户部联动": "✅",
+  "spans": 4,
+  "tokens_in": 4000,
+  "issues": "OTLP Collector 未启动"
+}
