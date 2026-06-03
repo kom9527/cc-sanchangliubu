@@ -97,6 +97,8 @@ python main.py
 ```bash
 # 1. 克隆仓库
 git clone git@github.com:kom9527/cc-sanchangliubu.git
+# 或使用 HTTPS
+# git clone https://github.com/kom9527/cc-sanchangliubu.git
 cd cc-sanchangliubu
 
 # 2. 创建虚拟环境
@@ -136,6 +138,16 @@ python3 ministry-of-revenue/api.py              # 端口 5001
 ```
 
 ## 📐 核心设计原则
+
+### 分支策略
+
+| 分支 | 用途 |
+|------|------|
+| `master` | 稳定发布版 |
+| `develop` | 日常开发集成分支 |
+| `feature/*` / `fix/*` / `docs/*` | 临时功能分支 |
+
+详见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 ### 孔明内核六条准则
 
