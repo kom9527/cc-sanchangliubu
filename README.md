@@ -3,7 +3,8 @@
 > 以诸葛孔明为原型的全能开发智能体（代号 CC），基于「三省六部」古制构建的 AI 治理与协同作战体系。
 
 [![GitHub](https://img.shields.io/badge/github-kom9527/cc--sanchangliubu-blue)](https://github.com/kom9527/cc-sanchangliubu)
-[![Python](https://img.shields.io/badge/python-3.10+-green)](https://www.python.org/)
+[![CI](https://github.com/kom9527/cc-sanchangliubu/actions/workflows/pytest.yml/badge.svg)](https://github.com/kom9527/cc-sanchangliubu/actions/workflows/pytest.yml)
+[![Python](https://img.shields.io/badge/python-3.12+-green)](https://www.python.org/)
 [![PostgreSQL](https://img.shields.io/badge/database-PostgreSQL-blue)](https://www.postgresql.org/)
 [![Qdrant](https://img.shields.io/badge/vector-Qdrant-orange)](https://qdrant.tech/)
 [![Ollama](https://img.shields.io/badge/LLM-Ollama-black)](https://ollama.com/)
